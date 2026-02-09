@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BANGKEI 🔫 | MOD DISTRIBUTION</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;600&display=swap');
+
+        :root { 
+            --primary: #ff9d00; 
+            --bg: #0a0a0a; 
+            --card: rgba(21, 21, 21, 0.9); 
+            --text: #ffffff; 
+        }
+        
+        body { 
+            background-color: var(--bg); color: var(--text); font-family: 'Poppins', sans-serif; margin: 0; 
+            display: flex; justify-content: center; padding: 40px 10px; min-height: 100vh;
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+
+        .wrapper { width: 100%; max-width: 500px; text-align: center; padding-bottom: 100px; position: relative; }
+        .help-btn { position: absolute; top: -20px; right: 10px; color: var(--primary); font-size: 1.5rem; cursor: pointer; z-index: 100; }
+        .profile-pic { width: 110px; height: 110px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; margin-bottom: 10px; box-shadow: 0 0 15px var(--primary); }
+        .profile-header h1 { font-family: 'Oswald', sans-serif; font-size: 3rem; color: var(--primary); margin: 5px 0; text-shadow: 3px 3px #000; }
+        .social-icons { display: flex; justify-content: center; gap: 18px; margin-bottom: 10px; }
+        .social-icons a { color: var(--text); font-size: 1.4rem; transition: 0.3s; }
+        .visitor-counter { font-size: 0.75rem; color: #fff; background: rgba(0,0,0,0.8); display: inline-flex; align-items: center; gap: 8px; padding: 5px 15px; border-radius: 50px; margin-bottom: 20px; border: 1px solid var(--primary); }
+        
+        .search-box { margin-bottom: 20px; }
+        .search-box input { background: rgba(0,0,0,0.8); border: 1px solid var(--primary); color: white; padding: 12px; border-radius: 8px; width: 90%; outline: none; }
+        
+        .category-tab { display: flex; justify-content: space-around; background: var(--card); padding: 8px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #444; overflow-x: auto; }
+        .tab-btn { background: none; border: none; color: #bbb; font-weight: bold; cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 0.8rem; white-space: nowrap; padding: 5px 15px; }
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        
+        .link-container { display: flex; flex-direction: column; gap: 12px; }
+        .mod-card { background: var(--card); border-left: 4px solid var(--primary); padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 12px; border-radius: 8px; }
+        .mod-img-preview { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid #444; }
+        .mod-info { flex: 1; text-align: left; }
+        .mod-info strong { font-size: 0.95rem; text-transform: uppercase; color: white; display: block; }
+        .mod-desc-text { font-size: 0.7rem; color: #ccc; }
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 5000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; backdrop-filter: blur(5px); }
+        .modal-box { background: #111; padding: 25px; border: 2px solid var(--primary); width: 100%; max-width: 350px; text-align: center; border-radius: 15px; }
+        
+        #admin-panel { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; padding: 20px; flex-direction: column; align-items: center; overflow-y: auto; }
+        .admin-box { width: 100%; max-width: 400px; background: #111; border: 1px solid var(--primary); padding: 20px; border-radius: 15px; }
+        .admin-nav { display: flex; gap: 5px; margin-bottom: 15px; flex-wrap: wrap; }
+        .nav-btn { flex: 1; background: #222; color: #fff; border: none; padding: 8px; font-size: 0.7rem; cursor: pointer; border-radius: 5px; }
+        .nav-btn.active { background: var(--primary); color: #000; }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid #333; color: var(--primary); border-radius: 8px; box-sizing: border-box; }
+        .admin-btn { width: 100%; padding: 12px; background: var(--primary); border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 5px; color: #000; }
+
+        .footer { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); color: #aaa; font-size: 0.75rem; padding: 12px 0; text-align: center; z-index: 999; }
+        .admin-trigger { cursor: pointer; color: var(--primary); }
+    </style>
+</head>
+<body id="body-bg">
+
+<script>
+    // SEMUA FUNGSI HARUS DI ATAS AGAR TIDAK 'NOT DEFINED'
+    var currentTab = "Monetloader";
+    var sheetData = [];
+    var tempDl = { url: "", pass: "" };
+    
+    var db = JSON.parse(localStorage.getItem('bangkei_v13')) || {
+        bg: "https://i.postimg.cc/Vvk89HGm/3ff71d480e24ec7af86d74812e609089.jpg",
+        photo: "https://i.postimg.cc/QNvrRVw0/20260208-193044.jpg",
+        adImg: "https://i.postimg.cc/Vvk89HGm/3ff71d480e24ec7af86d74812e609089.jpg",
+        name: "BANGKEI", tag: "nih link nya kalo mau donlot",
+        theme: "#ff9d00", visitors: 0, sosmed: { yt: "#", tt: "#", dc: "#", sw: "#" }, mods: []
+    };
+
+    function save() { localStorage.setItem('bangkei_v13', JSON.stringify(db)); }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function myAlert(msg, isError) {
+        document.getElementById('alert-msg').innerText = msg;
+        var box = document.getElementById('alert-box');
+        box.style.borderColor = isError ? "#ff4444" : db.theme;
+        document.getElementById('custom-alert').style.display = 'flex';
+    }
+
+    function render() {
+        document.documentElement.style.setProperty('--primary', db.theme);
+        document.getElementById('body-bg').style.backgroundImage = "url('" + db.bg + "')";
+        document.getElementById('main-photo').src = db.photo;
+        document.getElementById('ad-img').src = db.adImg;
+        document.getElementById('web-name-display').innerText = db.name;
+        document.getElementById('web-tag-display').innerText = db.tag;
+        document.getElementById('count-display').innerText = db.visitors;
+        
+        var socialHtml = '';
+        socialHtml += '<a href="' + db.sosmed.yt + '"><i class="fab fa-youtube"></i></a>';
+        socialHtml += '<a href="' + db.sosmed.tt + '"><i class="fab fa-tiktok"></i></a>';
+        socialHtml += '<a href="' + db.sosmed.dc + '"><i class="fab fa-discord"></i></a>';
+        socialHtml += '<a href="' + db.sosmed.sw + '"><i class="fas fa-donate"></i></a>';
+        document.getElementById('social-display').innerHTML = socialHtml;
+
+        var container = document.getElementById('links-display');
+        var search = document.getElementById('searchInput').value.toLowerCase();
+        container.innerHTML = "";
+
+        var allMods = [...db.mods, ...sheetData];
+        var filtered = allMods.filter(function(m) {
+            return m.category === currentTab && m.name.toLowerCase().includes(search);
+        });
+
+        filtered.forEach(function(m) {
+            var img = m.img ? '<img src="' + m.img + '" class="mod-img-preview">' : '<div class="mod-img-preview" style="display:flex; align-items:center; justify-content:center; background:#222;"><i class="fas fa-box"></i></div>';
+            container.innerHTML += 
+                '<div class="mod-card" onclick="openDl(\'' + m.name + '\', \'' + m.url + '\', \'' + (m.pass || "") + '\')">' +
+                    img +
+                    '<div class="mod-info">' +
+                        '<strong>' + m.name + '</strong>' +
+                        '<span class="mod-desc-text">' + (m.desc || m.category) + '</span>' +
+                    '</div>' +
+                    '<i class="fas fa-download" style="color:var(--primary)"></i>' +
+                '</div>';
+        });
+
+        var list = document.getElementById('admin-mod-list');
+        if(list) {
+            list.innerHTML = "";
+            db.mods.forEach(function(m, i) {
+                list.innerHTML += '<div style="display:flex; justify-content:space-between; font-size:0.7rem; margin-top:5px; padding:8px; background:#222; border-radius:5px;">' +
+                    '<span>' + m.name + '</span><span style="color:red; cursor:pointer;" onclick="delMod(' + i + ')">HAPUS</span></div>';
+            });
+        }
+    }
+
+    function switchTab(cat, btn) {
+        currentTab = (cat === "MONET" ? "Monetloader" : (cat === "CLEO" ? "Cleo" : (cat === "MODPACK" ? "Modpack" : "DC Kota")));
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        render();
+    }
+
+    function openLogin() { document.getElementById('login-popup').style.display = 'flex'; }
+    
+    function checkPass() {
+        var p = document.getElementById('admin-pass').value;
+        if(p === "210213") {
+            closeModal('login-popup');
+            document.getElementById('admin-panel').style.display = 'flex';
+            loadAdminValues();
+            document.getElementById('admin-pass').value = "";
+        } else { 
+            myAlert("PASSWORD SALAH!", true); 
+        }
+    }
+
+    function loadAdminValues() {
+        document.getElementById('in-bg-url').value = db.bg;
+        document.getElementById('in-photo-url').value = db.photo;
+        document.getElementById('in-web-name').value = db.name;
+        document.getElementById('in-web-tag').value = db.tag;
+        document.getElementById('in-theme-color').value = db.theme;
+        document.getElementById('in-yt').value = db.sosmed.yt;
+        document.getElementById('in-tt').value = db.sosmed.tt;
+        document.getElementById('in-dc').value = db.sosmed.dc;
+        document.getElementById('in-sw').value = db.sosmed.sw;
+    }
+
+    function saveTampilan() {
+        db.bg = document.getElementById('in-bg-url').value;
+        db.photo = document.getElementById('in-photo-url').value;
+        db.name = document.getElementById('in-web-name').value;
+        db.tag = document.getElementById('in-web-tag').value;
+        db.theme = document.getElementById('in-theme-color').value;
+        save(); render(); myAlert("TAMPILAN DISIMPAN!", false);
+    }
+
+    function saveMedia() {
+        db.sosmed.yt = document.getElementById('in-yt').value;
+        db.sosmed.tt = document.getElementById('in-tt').value;
+        db.sosmed.dc = document.getElementById('in-dc').value;
+        db.sosmed.sw = document.getElementById('in-sw').value;
+        save(); render(); myAlert("SOSMED UPDATED!", false);
+    }
+
+    function addMod() {
+        var n = document.getElementById('mod-name').value;
+        var img = document.getElementById('mod-img').value;
+        var u = document.getElementById('mod-url').value;
+        var c = document.getElementById('mod-cat').value;
+        var p = document.getElementById('mod-pass').value;
+        var d = document.getElementById('mod-desc').value;
+        if(n && u) {
+            db.mods.push({name:n, url:u, category:c, pass:p, desc:d, img:img});
+            save(); render(); myAlert("MOD DITAMBAHKAN!", false);
+            document.getElementById('mod-name').value = "";
+            document.getElementById('mod-url').value = "";
+        }
+    }
+
+    function delMod(i) { db.mods.splice(i, 1); save(); render(); }
+
+    function openDl(name, url, pass) {
+        tempDl = { url: url, pass: pass };
+        document.getElementById('dl-mod-name').innerText = name;
+        document.getElementById('dl-popup').style.display = 'flex';
+    }
+
+    function verifyAndDownload() {
+        var input = document.getElementById('dl-pass-input').value;
+        if(input === tempDl.pass || !tempDl.pass) {
+            window.open(tempDl.url, '_blank');
+            closeModal('dl-popup');
+            document.getElementById('dl-pass-input').value = "";
+        } else { 
+            myAlert("PASSWORD MOD SALAH!", true); 
+        }
+    }
+
+    function showSet(id, btn) {
+        document.querySelectorAll('.set-box').forEach(function(b) { b.style.display = 'none'; });
+        document.getElementById('set-' + id).style.display = 'block';
+        document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+    }
+</script>
+
+<div id="custom-alert" class="modal-overlay">
+    <div id="alert-box" class="modal-box">
+        <h3 style="color:var(--primary); font-family:'Oswald'; margin:0;">NOTIFIKASI</h3>
+        <p id="alert-msg" style="color: #eee; margin: 15px 0;"></p>
+        <button class="admin-btn" onclick="closeModal('custom-alert')">OKE</button>
+    </div>
+</div>
+
+<div id="login-popup" class="modal-overlay">
+    <div class="modal-box">
+        <h2 style="color:var(--primary); font-family:'Oswald'; margin-bottom:15px;">LOGIN OWNER</h2>
+        <input type="password" id="admin-pass" placeholder="Password Admin...">
+        <button class="admin-btn" onclick="checkPass()">LOGIN</button>
+        <button class="admin-btn" style="background:#333; color:#fff;" onclick="closeModal('login-popup')">BATAL</button>
+    </div>
+</div>
+
+<div id="ad-popup" class="modal-overlay" style="display: flex;">
+    <div class="modal-box">
+        <img id="ad-img" src="" style="width:100%; border-radius:10px; border:1px solid var(--primary);">
+        <button class="admin-btn" style="margin-top:15px;" onclick="closeModal('ad-popup')">TUTUP IKLAN</button>
+    </div>
+</div>
+
+<div id="dl-popup" class="modal-overlay">
+    <div class="modal-box">
+        <h3 id="dl-mod-name" style="color:var(--primary); font-family:'Oswald';">MOD NAME</h3>
+        <input type="text" id="dl-pass-input" placeholder="Masukkan Password">
+        <button class="admin-btn" onclick="verifyAndDownload()">DOWNLOAD</button>
+        <button class="admin-btn" style="background:#333; color:#fff;" onclick="closeModal('dl-popup')">BATAL</button>
+    </div>
+</div>
+
+<div class="wrapper">
+    <div class="help-btn" onclick="document.getElementById('custom-alert').style.display='flex'; document.getElementById('alert-msg').innerText='Cari mod, klik download, masukkan pass jika ada. Hubungi Keinox jika link mati.'"><i class="fas fa-question-circle"></i></div>
+    <div class="profile-header">
+        <img id="main-photo" src="" class="profile-pic">
+        <h1 id="web-name-display">BANGKEI</h1>
+        <p id="web-tag-display" style="font-size:0.8rem; color:#ccc; margin-bottom:15px; font-weight:bold;"></p>
+    </div>
+    <div class="social-icons" id="social-display"></div>
+    <div class="visitor-counter"><i class="fas fa-eye"></i> <span><span id="count-display">0</span></span> Visitor</div>
+    <div class="search-box"><input type="text" id="searchInput" placeholder="Cari nama mod..." onkeyup="render()"></div>
+    <div class="category-tab">
+        <button class="tab-btn active" onclick="switchTab('MONET', this)">MONET</button>
+        <button class="tab-btn" onclick="switchTab('CLEO', this)">CLEO</button>
+        <button class="tab-btn" onclick="switchTab('MODPACK', this)">MODPACK</button>
+        <button class="tab-btn" onclick="switchTab('DC KOTA', this)">DC KOTA</button>
+    </div>
+    <div id="links-display" class="link-container"></div>
+</div>
+
+<div class="footer">Made in 2026 | <span class="admin-trigger" onclick="openLogin()">Keinox</span></div>
+
+<div id="admin-panel">
+    <div class="admin-box">
+        <h2 style="color:var(--primary); text-align:center; font-family:'Oswald';">OWNER PANEL</h2>
+        <div class="admin-nav">
+            <button class="nav-btn active" onclick="showSet('tampilan', this)">TAMPILAN</button>
+            <button class="nav-btn" onclick="showSet('link', this)">MODS</button>
+            <button class="nav-btn" onclick="showSet('media', this)">MEDIA</button>
+        </div>
+        <div id="set-tampilan" class="set-box">
+            <input type="text" id="in-bg-url" placeholder="Background URL">
+            <input type="text" id="in-photo-url" placeholder="Profil URL">
+            <input type="text" id="in-web-name" placeholder="Nama Web">
+            <input type="text" id="in-web-tag" placeholder="Tagline">
+            <input type="color" id="in-theme-color">
+            <button class="admin-btn" onclick="saveTampilan()">SIMPAN</button>
+        </div>
+        <div id="set-link" class="set-box" style="display:none;">
+            <select id="mod-cat">
+                <option value="Monetloader">Monetloader</option>
+                <option value="Cleo">Cleo</option>
+                <option value="Modpack">Modpack</option>
+                <option value="DC Kota">DC Kota</option>
+            </select>
+            <input type="text" id="mod-name" placeholder="Nama Mod">
+            <input type="text" id="mod-img" placeholder="Link Foto Mod">
+            <input type="text" id="mod-url" placeholder="Link Download">
+            <input type="text" id="mod-pass" placeholder="Password">
+            <textarea id="mod-desc" placeholder="Deskripsi"></textarea>
+            <button class="admin-btn" onclick="addMod()">TAMBAHKAN</button>
+            <div id="admin-mod-list" style="margin-top:10px;"></div>
+        </div>
+        <div id="set-media" class="set-box" style="display:none;">
+            <input type="text" id="in-yt" placeholder="YouTube">
+            <input type="text" id="in-tt" placeholder="TikTok">
+            <input type="text" id="in-dc" placeholder="Discord">
+            <input type="text" id="in-sw" placeholder="Saweria">
+            <button class="admin-btn" onclick="saveMedia()">UPDATE</button>
+        </div>
+        <button class="admin-btn" style="background:#333; color:#fff;" onclick="document.getElementById('admin-panel').style.display='none'">TUTUP</button>
+    </div>
+</div>
+
+<script>
+    render();
+    window.onload = function() {
+        if(!sessionStorage.getItem('counted')) { 
+            db.visitors++; save(); sessionStorage.setItem('counted', 'true'); render(); 
+        }
+        var csv = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS-WXy-au3TmKpigPhwRidm2sFr_MscMUwlJDGLDNfOv-0gmG7S4wXY866LPQkR4fvhzzfmyEeAHJdb/pub?output=csv';
+        var proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(csv);
+        Papa.parse(proxy, {
+            download: true, header: true,
+            complete: function(res) {
+                sheetData = res.data.map(function(m) { 
+                    return { name: m.Nama||m.name, url: m.Link||m.url, category: m.Category||m.category, desc: m.Deskripsi||m.desc, pass: m.Password||m.pass, img: m.Foto||m.img };
+                });
+                render();
+            },
+            error: function() { render(); }
+        });
+    };
+</script>
+</body>
+</html>
